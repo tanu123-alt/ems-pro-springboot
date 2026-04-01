@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #6366f1;
+            --bg-light: #f8fafc;
+            --text-dark: #1e293b;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.025em;
+        }
+        .container-main {
+            margin-top: 3rem;
+            background: white;
+            border-radius: 1rem;
+            padding: 2.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .table thead th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.875rem;
+            letter-spacing: 0.05em;
+            border: none;
+            padding: 1rem;
+        }
+        .table td {
+            vertical-align: middle;
+            padding: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .btn-add {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-add:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .badge-dept {
+            background-color: #e2e8f0;
+            color: #475569;
+            font-weight: 500;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.5rem;
+        }
+        .action-link {
+            text-decoration: none;
+            font-weight: 500;
+            margin-right: 1rem;
+        }
+        .action-edit { color: var(--primary-color); }
+        .action-delete { color: #ef4444; }
+        .action-link:hover { opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">EMS PRO</a>
+        <div class="navbar-nav d-flex flex-row gap-3">
+            <a class="nav-link active" href="/">Employees</a>
+            <a class="nav-link" href="/attendance">Attendance</a>
+            <a class="nav-link" href="/leaves">Leaves</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container container-main mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">Employee Directory</h2>
+            <p class="text-muted">Manage your workforce efficiently.</p>
+        </div>
+        <a th:href="@{/showNewEmployeeForm}" class="btn btn-primary btn-add">
+            + Add New Employee
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Job Title</th>
+                    <th>Department</th>
+                    <th>Phone</th>
+                    <th>Salary</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="employee : ${listEmployees}">
+                    <td>
+                        <div class="fw-semibold" th:text="${employee.name}"></div>
+                        <div class="text-muted small" th:text="${employee.email}"></div>
+                    </td>
+                    <td class="text-muted" th:text="${employee.jobTitle}"></td>
+                    <td>
+                        <span class="badge-dept" th:text="${employee.department}"></span>
+                    </td>
+                    <td th:text="${employee.phone}"></td>
+                    <td class="fw-bold" th:text="'$' + ${#numbers.formatDecimal(employee.salary, 1, 'COMMA', 2, 'POINT')}"></td>
+                    <td style="min-width: 250px;">
+                        <div class="d-flex flex-wrap gap-2">
+                            <a th:href="@{/showFormForUpdate/{id}(id=${employee.id})}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a th:href="@{/attendance/clock-in/{id}(id=${employee.id})}" class="btn btn-sm btn-outline-success">Clock In</a>
+                            <a th:href="@{/leaves/new/{id}(id=${employee.id})}" class="btn btn-sm btn-outline-warning">Leave</a>
+                            <a th:href="@{/deleteEmployee/{id}(id=${employee.id})}" 
+                               class="btn btn-sm btn-outline-danger" 
+                               onclick="return confirm('Are you sure you want to delete this employee?')">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(listEmployees)}">
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        No employees found. Start by adding one!
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<footer class="text-center py-4 text-muted">
+    &copy; 2026 EMS Pro System. Built with Spring Boot & Hibernate.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

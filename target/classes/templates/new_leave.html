@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Leave - EMS Pro</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #6366f1;
+            --bg-light: #f8fafc;
+            --text-dark: #1e293b;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+        .container-form {
+            margin-top: 5rem;
+            max-width: 600px;
+            background: white;
+            border-radius: 1rem;
+            padding: 3rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .form-label { font-weight: 600; color: #475569; }
+        .btn-submit { background-color: var(--primary-color); width: 100%; border: none; padding: 0.8rem; font-weight: 600; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+
+<div class="container container-form">
+    <h2 class="fw-bold mb-3">Leave Request</h2>
+    <p class="text-muted mb-4" th:text="'Request leave for ' + ${leaveRequest.employee.name}"></p>
+
+    <form th:action="@{/leaves/save}" th:object="${leaveRequest}" method="POST">
+        <input type="hidden" th:field="*{employee.id}">
+        
+        <div class="mb-3">
+            <label class="form-label">Leave Type</label>
+            <select th:field="*{leaveType}" class="form-select" required>
+                <option value="Sick">Sick Leave</option>
+                <option value="Casual">Casual Leave</option>
+                <option value="Annual">Annual Leave</option>
+                <option value="Unpaid">Unpaid Leave</option>
+            </select>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Start Date</label>
+                <input type="date" th:field="*{startDate}" class="form-control" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">End Date</label>
+                <input type="date" th:field="*{endDate}" class="form-control" required>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Reason</label>
+            <textarea th:field="*{reason}" class="form-control" rows="3" placeholder="Explain your reason here..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-submit">Submit Request</button>
+        <div class="text-center mt-3">
+            <a th:href="@{/}" class="text-muted small text-decoration-none">← Back to Dashboard</a>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
